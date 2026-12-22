@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biject WA - Dashboard SaaS Chatbot WhatsApp UMKM</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <div id="auth-view" class="auth-shell hidden">
+    <section class="auth-brand">
+      <div class="brand-mark">
+        <span class="brand-box">BW</span>
+        <span>Biject WA</span>
+      </div>
+      <div class="auth-pitch">
+        <h1>Asisten WhatsApp untuk toko UMKM yang ingin balas cepat dan rapikan pesanan.</h1>
+        <p>Satu dashboard untuk menghubungkan nomor WhatsApp toko, mengelola katalog produk, memproses checkout otomatis, dan memverifikasi bukti pembayaran.</p>
+        <ul class="auth-list">
+          <li><span class="check">v</span> Multi-tenant dengan sesi QR terpisah per toko</li>
+          <li><span class="check">v</span> Mode AI Gemini dengan menu angka cadangan saat kuota habis</li>
+          <li><span class="check">v</span> Alur keranjang, kode order otomatis, dan verifikasi transfer</li>
+        </ul>
+      </div>
+      <div class="auth-footnote">Biject WA SaaS Tahap 1 | Node.js, Express, Baileys v7, MySQL</div>
+    </section>
+
+    <section class="auth-panel">
+      <button type="button" class="btn btn-outline btn-sm auth-theme-btn" id="theme-toggle-auth" aria-label="Ganti tema terang atau gelap">Tema</button>
+      <div class="auth-card">
+        <div class="tab-switch" role="tablist">
+          <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true">Masuk</button>
+          <button type="button" class="tab-btn" id="tab-register" role="tab" aria-selected="false">Daftar UMKM</button>
+        </div>
+
+        <div id="auth-alert" class="alert alert-error hidden" role="alert"></div>
+
+        <div id="google-auth-wrap" class="hidden" style="margin-bottom:14px;">
+          <a id="google-auth-btn" href="/api/auth/google" class="btn btn-outline btn-block" style="gap:10px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.85-.07-1.68-.21-2.48H12v4.69h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.28v3.11A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.13-1.56.37-2.28V6.61H1.28A12 12 0 0 0 0 12c0 1.93.46 3.76 1.28 5.39l3.99-3.11z"/>
+              <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l3.99 3.11c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+            <span>Lanjutkan dengan Google</span>
+          </a>
+          <div style="text-align:center;font-size:12px;color:var(--ink-muted);margin-top:10px;">atau gunakan email &amp; kata sandi</div>
+        </div>
+
+        <form id="login-form">
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" class="input" type="email" autocomplete="email" placeholder="nama@toko.com" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Kata Sandi</label>
+            <input id="login-password" class="input" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="login-submit">Masuk ke Dashboard</button>
+        </form>
+
+        <form id="register-form" class="hidden">
+          <div class="field">
+            <label for="reg-store">Nama Toko UMKM</label>
+            <input id="reg-store" class="input" type="text" placeholder="Contoh: Keripik Pisang Maju" required>
+          </div>
+          <div class="field">
+            <label for="reg-owner">Nama Pemilik</label>
+            <input id="reg-owner" class="input" type="text" placeholder="Nama lengkap Anda" required>
+          </div>
+          <div class="field">
+            <label for="reg-phone">Nomor WhatsApp Toko (Opsional)</label>
+            <input id="reg-phone" class="input" type="tel" placeholder="0812xxxxxxxx">
+          </div>
+          <div class="field">
+            <label for="reg-email">Email Login</label>
+            <input id="reg-email" class="input" type="email" autocomplete="email" placeholder="email@toko.com" required>
+          </div>
+          <div class="field">
+            <label for="reg-password">Kata Sandi (min. 6 karakter)</label>
+            <input id="reg-password" class="input" type="password" autocomplete="new-password" minlength="6" placeholder="Buat kata sandi" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="reg-submit">Buat Akun Toko (Trial Terbatas)</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-view" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-head">
+        <div>
+          <div class="brand-mark" style="font-size:16px;">
+            <span class="brand-box" style="width:28px;height:28px;font-size:12px;">BW</span>
+            <span>Biject WA</span>
+          </div>
+          <div class="sidebar-role" id="sidebar-role-label">Panel</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm menu-toggle" id="sidebar-close" aria-label="Tutup menu">Tutup</button>
+      </div>
+
+      <ul class="nav-list" id="nav-list"></ul>
+
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <strong id="sidebar-user-name">-</strong>
+          <span id="sidebar-user-email">-</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm btn-block" id="logout-btn">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-outline btn-sm menu-toggle" id="sidebar-open" aria-label="Buka menu">Menu</button>
+          <h2 id="page-title">Ringkasan</h2>
+        </div>
+        <div class="topbar-actions">
+          <span id="topbar-status" class="badge badge-muted hidden"></span>
+          <button type="button" class="btn btn-outline btn-sm" id="theme-toggle-app" aria-label="Ganti tema terang atau gelap">Tema</button>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <div class="loading-state">Memuat dashboard...</div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Modal</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="modal-close" aria-label="Tutup modal">Tutup</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

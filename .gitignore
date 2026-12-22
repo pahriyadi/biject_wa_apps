@@ -1,0 +1,6 @@
+node_modules/
+auth_sessions/
+data/
+node.exe
+.env
+*.log
