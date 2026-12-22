@@ -2,6 +2,9 @@
   "name": "biject-wa",
   "version": "0.1.0",
   "description": "Biject WA - Platform SaaS Chatbot WhatsApp Multi-Tenant untuk UMKM (Katalog, AI, & Checkout)",
+  "author": "Pahriyadi <fahri181095@gmail.com>",
+  "license": "UNLICENSED",
+  "private": true,
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
